@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الأخبار العالمية | مدعوم بالذكاء الاصطناعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #252535;
+    --accent: #e8b84b;
+    --accent2: #c0392b;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --gold: #e8b84b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .header-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(232,184,75,0.1);
+    border: 1px solid rgba(232,184,75,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .pulse {
+    width: 6px;
+    height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* Hero section */
+  .hero {
+    background: linear-gradient(135deg, #0a0a0f 0%, #12121e 50%, #0a0a0f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(232,184,75,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(232,184,75,0.1);
+    border: 1px solid rgba(232,184,75,0.2);
+    color: var(--accent);
+    font-size: 0.75rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+  }
+
+  .hero h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 span {
+    color: var(--accent);
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+
+  /* AI Input area */
+  .ai-box {
+    max-width: 700px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .ai-box-label {
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    resize: none;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .ai-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .ai-textarea::placeholder { color: var(--muted); }
+
+  .ai-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover { background: #f0c855; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Quick prompts */
+  .quick-prompts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(232,184,75,0.05); }
+
+  /* Main layout */
+  .main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* News grid */
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  .news-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+  }
+
+  .news-card:hover {
+    border-color: rgba(232,184,75,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-category {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.3);
+    color: #e74c3c;
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .card-body {
+    padding: 1.25rem;
+    padding-top: 2.5rem;
+  }
+
+  .card-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-summary {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-date {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* AI Response area */
+  .ai-response {
+    background: var(--card);
+    border: 1px solid rgba(232,184,75,0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .ai-response.visible { display: block; }
+
+  .ai-response-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .ai-response-content {
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  /* Loading */
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.75rem;
+  }
+
+  .loading.visible { display: flex; }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Ticker */
+  .ticker {
+    background: var(--accent);
+    color: #0a0a0f;
+    padding: 8px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ticker-inner {
+    display: flex;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .ticker-item::before {
+    content: '●';
+    font-size: 0.5rem;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text); }
+  .empty-state p { font-size: 0.85rem; }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Amiri', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker">
+  <div class="ticker-inner" id="tickerInner">
+    <div class="ticker-item">أوبك+ تزيد إنتاج النفط للمرة الثالثة</div>
+    <div class="ticker-item">بريطانيا ترفع مستوى التهديد الإرهابي إلى "خطير"</div>
+    <div class="ticker-item">ترامب يخطط لسحب آلاف الجنود من ألمانيا</div>
+    <div class="ticker-item">هجوم سيبراني ضخم في فرنسا والمشتبه به مراهق</div>
+    <div class="ticker-item">أوكرانيا وروسيا: هدنة أم مناورة؟</div>
+    <div class="ticker-item">أوبك+ تزيد إنتاج النفط للمرة الثالثة</div>
+    <div class="ticker-item">بريطانيا ترفع مستوى التهديد الإرهابي إلى "خطير"</div>
+    <div class="ticker-item">ترامب يخطط لسحب آلاف الجنود من ألمانيا</div>
+    <div class="ticker-item">هجوم سيبراني ضخم في فرنسا والمشتبه به مراهق</div>
+    <div class="ticker-item">أوكرانيا وروسيا: هدنة أم مناورة؟</div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📰</div>
+      <div class="logo-text">وكالة <span>النبأ</span></div>
+    </div>
+    <div class="header-badge">
+      <div class="pulse"></div>
+      مدعوم بـ Claude AI
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-tag">🤖 ذكاء اصطناعي + أخبار عالمية</div>
+  <h1>أخبارك <span>الآن</span><br>بلمسة الذكاء الاصطناعي</h1>
+  <p>اسأل عن أي خبر، اطلب تحليلاً، أو أضف مقالاً جديداً — كل ذلك بمساعدة Claude</p>
+
+  <div class="ai-box">
+    <div class="ai-box-label">✨ اسأل المحرر الذكي</div>
+    <textarea class="ai-textarea" id="aiInput" placeholder="مثال: اكتب مقالاً عن آخر تطورات الأزمة الأوكرانية... أو: لخّص أهم أخبار اليوم..."></textarea>
+    <div class="ai-actions">
+      <button class="btn-primary" id="askBtn" onclick="askClaude()">
+        <span>🚀</span> اسأل Claude
+      </button>
+      <button class="btn-secondary" onclick="addToNews()">📌 أضف كخبر</button>
+      <button class="btn-secondary" onclick="clearAll()">🗑️ مسح</button>
+    </div>
+    <div class="quick-prompts">
+      <div class="chip" onclick="setPrompt('اكتب خبراً عاجلاً عن آخر تطورات حرب أوكرانيا')">🔴 خبر عاجل</div>
+      <div class="chip" onclick="setPrompt('حلل أثر قرار أوبك على أسعار النفط العالمية')">📊 تحليل اقتصادي</div>
+      <div class="chip" onclick="setPrompt('لخص أهم أخبار اليوم في 5 نقاط')">📋 ملخص اليوم</div>
+      <div class="chip" onclick="setPrompt('اكتب افتتاحية عن التهديدات الإلكترونية العالمية')">✍️ افتتاحية</div>
+    </div>
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Claude يكتب الآن...</span>
+    </div>
+  </div>
+</div>
+
+<!-- AI Response -->
+<div class="main">
+  <div class="ai-response" id="aiResponse">
+    <div class="ai-response-header">🤖 ردّ Claude</div>
+    <div class="ai-response-content" id="aiResponseContent"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="countStat">5</div>
+      <div class="stat-label">خبر منشور</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">🌍</div>
+      <div class="stat-label">أخبار عالمية</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">🤖</div>
+      <div class="stat-label">مدعوم بـ Claude</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">⚡</div>
+      <div class="stat-label">تحديث فوري</div>
+    </div>
+  </div>
+
+  <!-- News Section -->
+  <div class="section-header">
+    <div class="section-title">📰 آخر الأخبار</div>
+    <div class="section-line"></div>
+    <div style="font-size:0.75rem;color:var(--muted)">الأحد 3 مايو 2026</div>
+  </div>
+
+  <div class="news-grid" id="newsGrid">
+    <!-- Default news cards -->
+  </div>
+</div>
+
+<footer>
+  صُمّم بـ ❤️ | مدعوم بـ <span>Claude AI من Anthropic</span> | جميع الحقوق محفوظة © 2026
+</footer>
+
+<script>
+const defaultNews = [
+  {
+    category: "سياسة دولية",
+    title: "أوكرانيا وروسيا: هدنة أم مناورة؟",
+    summary: "طالب الرئيس الأوكراني بتفاصيل حول مكالمة بوتين وترمب وعرض الهدنة، فيما أشاد ترامب بنظيره الروسي معرباً عن اعتقاده بأن أوكرانيا خسرت عسكرياً. المشهد لا يزال ضبابياً والعالم يترقب.",
+    date: "منذ 3 ساعات"
+  },
+  {
+    category: "اقتصاد",
+    title: "أوبك+ تزيد إنتاج النفط للمرة الثالثة على التوالي",
+    summary: "قررت سبع دول في تحالف أوبك بلس زيادة الإنتاج بمقدار 188 ألف برميل يومياً في يونيو المقبل، وسط مخاوف اقتصادية عالمية متصاعدة.",
+    date: "منذ 5 ساعات"
+  },
+  {
+    category: "أمن",
+    title: "بريطانيا ترفع مستوى التهديد الإرهابي إلى \"خطير\"",
+    summary: "رفعت لندن مستوى الإنذار الأمني إلى أعلى درجاته، مشيرةً إلى إيران بوصفها تهديداً مباشراً للمجتمع اليهودي البريطاني.",
+    date: "منذ 6 ساعات"
+  },
+  {
+    category: "عسكري",
+    title: "ترامب يخطط لسحب آلاف الجنود من ألمانيا",
+    summary: "أعلن الرئيس الأميركي نيته تقليص الوجود العسكري الأمريكي في ألمانيا بشكل كبير، بعد إعلان البنتاغون سحب 5 آلاف جندي، مما أثار قلقاً في حلف الناتو.",
+    date: "منذ 8 ساعات"
+  },
+  {
+    category: "تكنولوجيا",
+    title: "هجوم سيبراني ضخم في فرنسا.. والمشتبه به مراهق",
+    summary: "أعلنت السلطات الفرنسية عن اشتباهها في تورط مراهق يبلغ 15 عاماً في هجوم سيبراني واسع النطاق استهدف البنية الرقمية الفرنسية.",
+    date: "منذ 10 ساعات"
+  }
+];
+
+let allNews = [...defaultNews];
+
+function renderNews() {
+  const grid = document.getElementById('newsGrid');
+  document.getElementById('countStat').textContent = allNews.length;
+
+  if (allNews.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">📭</div>
+      <h3>لا توجد أخبار بعد</h3>
+      <p>استخدم المحرر الذكي أعلاه لإضافة أخبار جديدة</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = allNews.map((item, i) => `
+    <div class="news-card" style="animation-delay:${i * 0.08}s">
+      <div class="card-category">${item.category}</div>
+      <div class="card-body">
+        <div class="card-title">${item.title}</div>
+        <div class="card-summary">${item.summary}</div>
+        <div class="card-footer">
+          <div class="card-date">🕐 ${item.date}</div>
+          <div class="card-actions">
+            <div class="icon-btn" title="نسخ" onclick="copyNews(${i})">📋</div>
+            <div class="icon-btn" title="حذف" onclick="deleteNews(${i})">🗑️</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setPrompt(text) {
+  document.getElementById('aiInput').value = text;
+  document.getElementById('aiInput').focus();
+}
+
+async function askClaude() {
+  const input = document.getElementById('aiInput').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('askBtn');
+  const loading = document.getElementById('loading');
+  const response = document.getElementById('aiResponse');
+  const content = document.getElementById('aiResponseContent');
+
+  btn.disabled = true;
+  loading.classList.add('visible');
+  response.classList.remove('visible');
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: "أنت محرر إخباري محترف متخصص في الأخبار العالمية. أجب دائماً باللغة العربية الفصحى بأسلوب صحفي احترافي. كن موجزاً ودقيقاً.",
+        messages: [{ role: "user", content: input }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('') || 'عذراً، لم أتمكن من الحصول على رد.';
+
+    content.textContent = text;
+    response.classList.add('visible');
+    response.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (err) {
+    content.textContent = '⚠️ حدث خطأ في الاتصال بـ Claude. تأكد من اتصالك بالإنترنت.';
+    response.classList.add('visible');
+  } finally {
+    btn.disabled = false;
+    loading.classList.remove('visible');
+  }
+}
+
+function addToNews() {
+  const content = document.getElementById('aiResponseContent').textContent.trim();
+  const input = document.getElementById('aiInput').value.trim();
+  if (!content) { alert('اسأل Claude أولاً ثم أضف الخبر'); return; }
+
+  const lines = content.split('\n').filter(l => l.trim());
+  const title = lines[0]?.slice(0, 80) || input.slice(0, 80);
+  const summary = lines.slice(1, 4).join(' ').slice(0, 200) || content.slice(0, 200);
+
+  allNews.unshift({
+    category: "ذكاء اصطناعي",
+    title,
+    summary: summary + '...',
+    date: 'الآن'
+  });
+
+  renderNews();
+  document.getElementById('aiResponse').classList.remove('visible');
+  document.getElementById('aiInput').value = '';
+  window.scrollTo({ top: document.querySelector('.main').offsetTop + 200, behavior: 'smooth' });
+}
+
+function deleteNews(i) {
+  allNews.splice(i, 1);
+  renderNews();
+}
+
+function copyNews(i) {
+  const item = allNews[i];
+  navigator.clipboard.writeText(`${item.title}\n\n${item.summary}`);
+  alert('✅ تم نسخ الخبر!');
+}
+
+function clearAll() {
+  document.getElementById('aiInput').value = '';
+  document.getElementById('aiResponse').classList.remove('visible');
+}
+
+// Enter key shortcut
+document.getElementById('aiInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) askClaude();
+});
+
+// Init
+renderNews();
+</script>
+</body>
+</html>
